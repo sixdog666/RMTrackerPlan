@@ -1,0 +1,47 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Images\analyze_32.png" />
+    <None Remove="Images\confirm_32.png" />
+    <None Remove="Images\mirror_32.png" />
+    <None Remove="Images\new_32.png" />
+    <None Remove="Images\open_32.png" />
+    <None Remove="Images\optimize_32.png" />
+    <None Remove="Images\save_32.png" />
+    <None Remove="Images\validate_32.png" />
+    <None Remove="Images\vector_32.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AnyCAD.Foundation.NET" Version="2026.3.1.951" />
+    <PackageReference Include="AnyCAD.Platform.NET" Version="2026.3.1.951" />
+    <PackageReference Include="AnyCAD.Rapid.NET" Version="2026.3.1.951" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Dirkster.AvalonDock" Version="4.72.1" />
+    <PackageReference Include="Fluent.Ribbon" Version="11.0.2" />
+    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="NLog" Version="6.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\analyze_32.png" />
+    <Resource Include="Images\confirm_32.png" />
+    <Resource Include="Images\mirror_32.png" />
+    <Resource Include="Images\new_32.png" />
+    <Resource Include="Images\open_32.png" />
+    <Resource Include="Images\optimize_32.png" />
+    <Resource Include="Images\save_32.png" />
+    <Resource Include="Images\validate_32.png" />
+    <Resource Include="Images\vector_32.png" />
+  </ItemGroup>
+
+</Project>

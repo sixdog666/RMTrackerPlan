@@ -1,0 +1,178 @@
+﻿<fluent:RibbonWindow x:Class="RMTrackerPlan.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fluent="urn:fluent-ribbon"
+         xmlns:local="clr-namespace:RMTrackerPlan.ViewModel"
+        xmlns:avalondock="https://github.com/Dirkster99/AvalonDock"
+        xmlns:anycad="clr-namespace:AnyCAD.WPF;assembly=AnyCAD.WPF.NET"
+        xmlns:behaviors="clr-namespace:RMTrackerPlan.Behaviors"
+        xmlns:converters="clr-namespace:RMTrackerPlan.Converters"
+        Title="ATS800 测量方案部署 - Simulator" Height="1000" Width="1600"
+        WindowState="Maximized">
+    <Window.Resources>
+        <!-- 注册 converters 命名空间下的转换器实例 -->
+        <converters:BoolToBrushConverter x:Key="BoolToBrushConverter" />
+        <converters:BoolToBoldConverter  x:Key="BoolToBoldConverter" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Ribbon -->
+            <RowDefinition Height="*"/>
+            <!-- 主内容 -->
+            <RowDefinition Height="Auto"/>
+            <!-- 状态栏 -->
+        </Grid.RowDefinitions>
+
+        <!-- 1. 顶部 Ribbon（菜单 + 多行工具栏） -->
+        <fluent:Ribbon Grid.Row="0">
+
+            <!-- 快速访问 -->
+            <fluent:Ribbon.QuickAccessItems>
+                <!-- 直接定义快速访问上的按钮（注意类型要与 Fluent.Ribbon 匹配） -->
+                <fluent:QuickAccessMenuItem Header="保存" Command="{Binding SaveCommand}" />
+            </fluent:Ribbon.QuickAccessItems>
+
+            <!-- 应用程序菜单（修正：用 Ribbon.Menu 替换 Ribbon.ApplicationMenu） -->
+            <fluent:Ribbon.Menu>
+                <fluent:ApplicationMenu Header="文件">
+
+
+                    <fluent:Button Header="保存" LargeIcon="/Images/save_32.png"/>
+                    <Separator/>
+                    <fluent:Button Header="退出"/>
+                </fluent:ApplicationMenu>
+            </fluent:Ribbon.Menu>
+
+            <!-- 核心 Tab -->
+            <fluent:RibbonTabItem Header="主操作">
+                <fluent:RibbonGroupBox Header="本地" >
+                    <fluent:Button Header="打开工程" LargeIcon="/Images/open_32.png"/>
+                    <fluent:Button Header="保存工程" LargeIcon="/Images/save_32.png"/>
+                    <fluent:Button Header="新建工程" LargeIcon="/Images/new_32.png"/>
+                    <fluent:Button x:Name="btnImport" Header="导入组件"     LargeIcon="/Images/open_32.png"
+  Command="{Binding OpenModelCommand}"
+  CommandParameter="{Binding}" />
+         
+                </fluent:RibbonGroupBox>
+                <fluent:RibbonGroupBox Header="站位规划" >
+                    <fluent:Button x:Name="btnOptimize" Header="优化方案"   LargeIcon="/Images/optimize_32.png"/>
+                    <fluent:Button x:Name="btnValidate" Header="验证站位"   LargeIcon="/Images/validate_32.png"/>
+                    <fluent:Button x:Name="btnConfirm"  Header="确定站位"   LargeIcon="/Images/confirm_32.png"/>
+                    <fluent:Button Header="镜像站位"     LargeIcon="/Images/mirror_32.png"/>
+                </fluent:RibbonGroupBox>
+
+                <fluent:RibbonGroupBox Header="当前站位">
+                    <fluent:ComboBox Header="当前站位" Width="140" SelectedIndex="0">
+                        <ComboBoxItem Content="站位 1"/>
+                        <ComboBoxItem Content="站位 2"/>
+                        <ComboBoxItem Content="站位 3"/>
+                    </fluent:ComboBox>
+                    <!-- 给保存按钮加上 x:Name 以便 QuickAccessMenuItem.Target 引用 -->
+                    <fluent:Button x:Name="btnSave" Header="保存" LargeIcon="/Images/save_32.png"/>
+                </fluent:RibbonGroupBox>
+
+                <fluent:RibbonGroupBox Header="分析">
+                    <fluent:Button Header="可视化分析" LargeIcon="/Images/analyze_32.png"/>
+                    <fluent:Button Header="翻转向量"   LargeIcon="/Images/vector_32.png"/>
+                </fluent:RibbonGroupBox>
+            </fluent:RibbonTabItem>
+
+            <!-- 其他 Tab 可以后续补充 -->
+            <fluent:RibbonTabItem Header="视图">
+                <fluent:RibbonGroupBox Header="编辑">
+                    <fluent:Button Header="清空视图" LargeIcon="/Images/analyze_32.png"/>
+                    <fluent:Button Header="翻转向量"   LargeIcon="/Images/vector_32.png"/>
+                </fluent:RibbonGroupBox>
+            </fluent:RibbonTabItem>
+            <fluent:RibbonTabItem Header="帮助"/>
+
+        </fluent:Ribbon>
+        <!-- 2. 主内容区域：AvalonDock 三栏布局 -->
+        <avalondock:DockingManager Grid.Row="1">
+            <avalondock:LayoutRoot>
+                <avalondock:LayoutPanel Orientation="Horizontal">
+
+                    <!-- 左侧 - 目录树（站位 + 测点列表） -->
+                    <avalondock:LayoutAnchorablePane DockWidth="320">
+                        <avalondock:LayoutAnchorable Title="目录树" CanClose="False" CanHide="False">
+                            <TreeView ItemsSource="{Binding ModelTreeRoots}"
+    >
+                                <TreeView.ItemContainerStyle>
+                                    <Style TargetType="TreeViewItem">
+                                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                    </Style>
+                                </TreeView.ItemContainerStyle>
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                        <StackPanel Orientation="Horizontal" Margin="2">
+                                            <!-- 图标 -->
+                                            <TextBlock Text="{Binding Icon}" 
+                           FontSize="16" 
+                           Margin="0,0,8,0"/>
+
+                                            <!-- 名称 -->
+                                            <TextBlock Text="{Binding Name}"
+                           Foreground="{Binding IsSelected, Converter={StaticResource BoolToBrushConverter}}"
+                           FontWeight="{Binding IsSelected, Converter={StaticResource BoolToBoldConverter}}"/>
+                                        </StackPanel>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                            </TreeView>
+                        </avalondock:LayoutAnchorable>
+                    </avalondock:LayoutAnchorablePane>
+
+                    <!-- 中央 - 3D 场景（占最大空间） -->
+                    <avalondock:LayoutDocumentPane>
+                        <avalondock:LayoutDocument Title="3D 测量场景" CanClose="False">
+                            <anycad:RenderControl x:Name="mRenderCtrl" />
+                        </avalondock:LayoutDocument>
+                    </avalondock:LayoutDocumentPane>
+
+                    <!-- 右侧 - 属性 / 站位信息 / 选项列表 -->
+                    <avalondock:LayoutAnchorablePane DockWidth="340">
+                        <avalondock:LayoutAnchorable Title="站位属性" CanClose="False">
+                            <TabControl>
+                                <TabItem Header="站位信息">
+                                    <ListView  ItemsSource="{Binding StationList}">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Header="编号" DisplayMemberBinding="{Binding Index}"/>
+                                                <GridViewColumn Header="参考点" DisplayMemberBinding="{Binding RefPoint}"/>
+                                                <GridViewColumn Header="T" DisplayMemberBinding="{Binding T}"/>
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
+                                </TabItem>
+                                <TabItem Header="特性列表" >
+                                    <!-- 这里放可勾选的测点/特征列表 -->
+                                    <ListBox ItemsSource="{Binding FeatureList}"/>
+                                </TabItem>
+                            </TabControl>
+                        </avalondock:LayoutAnchorable>
+                    </avalondock:LayoutAnchorablePane>
+
+                </avalondock:LayoutPanel>
+            </avalondock:LayoutRoot>
+        </avalondock:DockingManager>
+
+        <!-- 3. 底部状态栏 -->
+        <StatusBar Grid.Row="2" Background="#F0F0F0">
+            <StatusBarItem>
+                <TextBlock Text="进程：就绪" Margin="5,0"/>
+            </StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="ATS800：已连接" Foreground="Green" Margin="20,0"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="X: 1500  Y: -350  Z: 2000" Margin="10,0"/>
+                    <Button Content="移动跟踪仪" Margin="10,0" Padding="8,2"/>
+                </StackPanel>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</fluent:RibbonWindow>
+
